@@ -1,0 +1,154 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #202225;
+  color: #fff;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 70px 220px 1fr 220px;
+  height: 100vh;
+}
+
+/* سيرفرات */
+.servers {
+  background: #202225;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0;
+  gap: 10px;
+}
+.server {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #36393f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.server.active {
+  background: #5865f2;
+}
+
+/* قنوات */
+.channels {
+  background: #2f3136;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.channels-header {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+.channel {
+  font-size: 14px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #b9bbbe;
+}
+.channel.active,
+.channel:hover {
+  background: #393c43;
+  color: #fff;
+}
+
+/* شات */
+.chat {
+  background: #36393f;
+  display: flex;
+  flex-direction: column;
+}
+.chat-header {
+  height: 48px;
+  border-bottom: 1px solid #202225;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+.chat-title {
+  font-weight: 600;
+}
+.chat-actions button {
+  background: #3ba55d;
+  border: none;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.chat-actions button:hover {
+  opacity: 0.9;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 10px 12px;
+  overflow-y: auto;
+}
+.message {
+  margin-bottom: 8px;
+}
+.author {
+  font-weight: 600;
+  font-size: 13px;
+}
+.content {
+  font-size: 14px;
+}
+
+.chat-input {
+  padding: 10px 12px;
+  border-top: 1px solid #202225;
+}
+.chat-input input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  background: #40444b;
+  color: white;
+}
+
+/* أعضاء */
+.members {
+  background: #2f3136;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.members-header {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+.member {
+  font-size: 14px;
+}
+.member.online::before {
+  content: "● ";
+  color: #3ba55d;
+}
+.member.idle::before {
+  content: "● ";
+  color: #faa61a;
+}
+.member.offline::before {
+  content: "● ";
+  color: #747f8d;
+}

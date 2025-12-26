@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AhmedCord - HTML Only</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #202225;
+      color: #fff;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 70px 220px 1fr 220px;
+      height: 100vh;
+    }
+
+    /* سيرفرات */
+    .servers {
+      background: #202225;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      gap: 10px;
+    }
+    .server {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #36393f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .server.active {
+      background: #5865f2;
+    }
+
+    /* قنوات */
+    .channels {
+      background: #2f3136;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .channels-header {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .channel {
+      font-size: 14px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #b9bbbe;
+    }
+    .channel.active,
+    .channel:hover {
+      background: #393c43;
+      color: #fff;
+    }
+
+    /* شات */
+    .chat {
+      background: #36393f;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-header {
+      height: 48px;
+      border-bottom: 1px solid #202225;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+    .chat-title {
+      font-weight: 600;
+    }
+    .chat-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .chat-actions button {
+      background: #3ba55d;
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .chat-actions button.end {
+      background: #ed4245;
+    }
+    .chat-actions button.small {
+      background: #4f545c;
+    }
+    .chat-actions button:hover {
+      opacity: 0.9;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 10px 12px;
+      overflow-y: auto;
+    }
+    .message {
+      margin-bottom: 8px;
+    }
+    .author {
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .content {
+      font-size: 14px;
+    }
+    .system {
+      font-size: 12px;
+      color: #b9bbbe;
+      margin-bottom: 6px;
+    }
+
+    .chat-input {
+      padding: 10px 12px;
+      border-top: 1px solid #202225;
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+      background: #40444b;
+      color: white;
+      font-size: 14px;
+    }
+    .chat-input button {
+      background: #5865f2;
+      border: none;
+      color: white;
+      padding: 0 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* أعضاء */
+    .members {
+      background: #2f3136;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .members-header {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .member {
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .member::before {
+      content: "● ";
+      margin-right: 4px;
+    }
+    .member.online::before {
+      color: #3ba55d;
+    }
+    .member.idle::before {
+      color: #faa61a;
+    }
+    .member.offline::before {
+      color: #747f8d;
+    }
+    .member button {
+      background: #4f545c;
+      border: none;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    /* شريط حالة المكالمة */
+    .call-status {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #202225;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #3ba55d;
+    }
+    .call-status span {
+      color: #3ba55d;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- شريط السيرفرات -->
+    <div class="servers">
+      <div class="server active">A</div>
+      <div class="server">B</div>
+      <div class="server">+</div>
+    </div>
+
+    <!-- قائمة القنوات -->
+    <div class="channels">
+      <div class="channels-header">AhmedCord Server</div>
+      <div class="channel active" data-channel="general"># general</div>
+      <div class="channel" data-channel="chat"># chat</div>
+      <div class="channel" data-channel="voice"># voice</div>
+    </div>
+
+    <!-- منطقة الشات -->
+    <div class="chat">
+      <div class="chat-header">
+        <div class="chat-title" id="chatTitle"># general</div>
+        <div class="chat-actions">
+          <button id="startCall">📞 بدء مكالمة</button>
+          <button id="endCall" class="end" style="display:none;">⏹ إنهاء</button>
+          <button id="mute" class="small" style="display:none;">🔇 كتم</button>
+        </div>
+      </div>
+      <div class="chat-messages" id="messages">
+        <div class="system">مرحبًا بك يا أحمد في AhmedCord 👋</div>
+        <div class="message">
+          <div class="author">Ahmed</div>
+          <div class="content">هذه نسخة HTML فقط تشبه ديسكورد.</div>
+        </div>
+      </div>
+      <div class="chat-input">
+        <input id="messageInput" type="text" placeholder="اكتب رسالة واضغط Enter..." />
+        <button id="sendBtn">Send</button>
+      </div>
+    </div>
+
+    <!-- قائمة الأعضاء -->
+    <div class="members">
+      <div class="members-header">Friends</div>
+      <div class="member online" data-name="Ahmed">
+        <span>Ahmed (You)</span>
+        <button disabled>In App</button>
+      </div>
+      <div class="member online" data-name="Omar">
+        <span>Omar</span>
+        <button class="invite-btn">Invite</button>
+      </div>
+      <div class="member idle" data-name="Sara">
+        <span>Sara</span>
+        <button class="invite-btn">Invite</button>
+      </div>
+      <div class="member offline" data-name="Ali">
+        <span>Ali</span>
+        <button disabled>Offline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط حالة المكالمة -->
+  <div class="call-status" id="callStatus">
+    مكالمة جارية مع: <span id="callUsers">Ahmed</span>
+  </div>
+
+  <script>
+    const messagesContainer = document.getElementById("messages");
+    const input = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const startCallBtn = document.getElementById("startCall");
+    const endCallBtn = document.getElementById("endCall");
+    const muteBtn = document.getElementById("mute");
+    const callStatus = document.getElementById("callStatus");
+    const callUsersSpan = document.getElementById("callUsers");
+
+    const channels = document.querySelectorAll(".channel");
+    const chatTitle = document.getElementById("chatTitle");
+    const inviteButtons = document.querySelectorAll(".invite-btn");
+
+    let inCall = false;
+    let muted = false;
+    let callUsers = ["Ahmed"];
+
+    function addMessage(author, text, isSystem = false) {
+      if (isSystem) {
+        const div = document.createElement("div");
+        div.className = "system";
+        div.textContent = text;
+        messagesContainer.appendChild(div);
+      } else {
+        const div = document.createElement("div");
+        div.className = "message";
+        div.innerHTML = `
+          <div class="author">${author}</div>
+          <div class="content">${text}</div>
+        `;
+        messagesContainer.appendChild(div);
+      }
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // إرسال رسالة
+    function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage("You", text);
+      input.value = "";
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+    sendBtn.addEventListener("click", sendMessage);
+
+    // تبديل القنوات
+    channels.forEach(ch => {
+      ch.addEventListener("click", () => {
+        channels.forEach(c => c.classList.remove("active"));
+        ch.classList.add("active");
+        const name = ch.getAttribute("data-channel");
+        chatTitle.textContent = "# " + name;
+        addMessage("System", "تم الانتقال إلى قناة #" + name, true);
+      });
+    });
+
+    // مكالمة شكلية
+    startCallBtn.addEventListener("click", () => {
+      if (inCall) return;
+      inCall = true;
+      callUsers = ["Ahmed"];
+      callUsersSpan.textContent = callUsers.join(", ");
+      callStatus.style.display = "flex";
+      startCallBtn.style.display = "none";
+      endCallBtn.style.display = "inline-block";
+      muteBtn.style.display = "inline-block";
+      addMessage("System", "بدأت مكالمة (شكلية) في هذه القناة.", true);
+      alert("تنبيه: هذه مكالمة شكلية داخل الصفحة فقط. الاتصال الحقيقي يحتاج سيرفر و WebRTC.");
+    });
+
+    endCallBtn.addEventListener("click", () => {
+      if (!inCall) return;
+      inCall = false;
+      callStatus.style.display = "none";
+      startCallBtn.style.display = "inline-block";
+      endCallBtn.style.display = "none";
+      muteBtn.style.display = "none";
+      muted = false;
+      muteBtn.textContent = "🔇 كتم";
+      addMessage("System", "تم إنهاء المكالمة.", true);
+    });
+
+    muteBtn.addEventListener("click", () => {
+      if (!inCall) return;
+      muted = !muted;
+      muteBtn.textContent = muted ? "🔊 إلغاء الكتم" : "🔇 كتم";
+      addMessage("System", muted ? "تم كتم الميكروفون (شكلي)." : "تم إلغاء الكتم (شكلي).", true);
+    });
+
+    // دعوة أصحاب (شكليًا يضافون للمكالمة)
+    inviteButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const member = btn.parentElement;
+        const name = member.getAttribute("data-name");
+        if (!inCall) {
+          alert("ابدأ مكالمة أولاً، ثم ادعُ أصحابك.");
+          return;
+        }
+        if (!callUsers.includes(name)) {
+          callUsers.push(name);
+          callUsersSpan.textContent = callUsers.join(", ");
+          addMessage("System", name + " انضم للمكالمة (شكلًا).", true);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
